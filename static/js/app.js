@@ -351,6 +351,16 @@ document.addEventListener('DOMContentLoaded', () => {
                 `;
             });
 
+            // Generate clean text content for the clipboard copy button
+            let contentText = `${note.date}\n`;
+            note.items.forEach(item => {
+                const tempDiv = document.createElement('div');
+                tempDiv.innerHTML = item.html;
+                const cleanText = (tempDiv.textContent || tempDiv.innerText || '').trim();
+                contentText += `\n[${item.category}] ${cleanText}\n`;
+            });
+            contentText += `\nSource: ${note.link}`;
+
             // Card structure
             card.innerHTML = `
                 <div class="card-header">
@@ -364,13 +374,19 @@ document.addEventListener('DOMContentLoaded', () => {
                         <h3 class="card-date">${note.date}</h3>
                     </div>
                     <div class="card-actions">
-                        <button class="card-link-btn copy-link-btn" data-link="${note.link}" aria-label="Copy link to this release">
+                        <button class="card-link-btn copy-content-btn" title="Copy updates text to clipboard" aria-label="Copy updates text to clipboard">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <rect x="9" y="9" width="13" height="13" rx="2" ry="2"/>
+                                <path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/>
+                            </svg>
+                        </button>
+                        <button class="card-link-btn copy-link-btn" data-link="${note.link}" title="Copy link to this release" aria-label="Copy link to this release">
                             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                                 <path d="M10 13a5 5 0 007.54.54l3-3a5 5 0 00-7.07-7.07l-1.72 1.71"/>
                                 <path d="M14 11a5 5 0 00-7.54-.54l-3 3a5 5 0 007.07 7.07l1.71-1.71"/>
                             </svg>
                         </button>
-                        <a href="${note.link}" target="_blank" rel="noopener" class="card-link-btn" aria-label="View source release notes">
+                        <a href="${note.link}" target="_blank" rel="noopener" class="card-link-btn" title="Open source release notes" aria-label="View source release notes">
                             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                                 <path d="M18 13v6a2 2 0 01-2 2H5a2 2 0 01-2-2V8a2 2 0 012-2h6"/>
                                 <polyline points="15 3 21 3 21 9"/>
@@ -384,10 +400,18 @@ document.addEventListener('DOMContentLoaded', () => {
                 </div>
             `;
 
+            // Setup Content Copier
+            const copyContentBtn = card.querySelector('.copy-content-btn');
+            copyContentBtn.addEventListener('click', () => {
+                navigator.clipboard.writeText(contentText)
+                    .then(() => showToast('Release notes text copied!'))
+                    .catch(() => showToast('Failed to copy text.', 'error'));
+            });
+
             // Setup Link Copier
-            const copyBtn = card.querySelector('.copy-link-btn');
-            copyBtn.addEventListener('click', () => {
-                const link = copyBtn.dataset.link;
+            const copyLinkBtn = card.querySelector('.copy-link-btn');
+            copyLinkBtn.addEventListener('click', () => {
+                const link = copyLinkBtn.dataset.link;
                 navigator.clipboard.writeText(link)
                     .then(() => showToast('Link copied to clipboard!'))
                     .catch(() => showToast('Failed to copy link.', 'error'));
@@ -452,6 +476,59 @@ document.addEventListener('DOMContentLoaded', () => {
 
         filterAndSortNotes();
     });
+
+    // Setup Export to CSV Logic
+    const exportCsvBtn = document.getElementById('export-csv-btn');
+    if (exportCsvBtn) {
+        exportCsvBtn.addEventListener('click', () => {
+            if (filteredNotes.length === 0) {
+                showToast('No notes available to export.', 'error');
+                return;
+            }
+
+            // CSV Headers
+            const headers = ['Date', 'Category', 'Description', 'Link'];
+            const rows = [];
+
+            filteredNotes.forEach(note => {
+                note.items.forEach(item => {
+                    // Extract clean text content from HTML description
+                    const tempDiv = document.createElement('div');
+                    tempDiv.innerHTML = item.html;
+                    const cleanText = (tempDiv.textContent || tempDiv.innerText || '').trim();
+                    
+                    // Double quotes are escaped by doubling them: " -> ""
+                    const escapedText = cleanText.replace(/"/g, '""');
+                    const escapedCategory = item.category.replace(/"/g, '""');
+                    const escapedDate = note.date.replace(/"/g, '""');
+                    const escapedLink = note.link.replace(/"/g, '""');
+
+                    rows.push([
+                        `"${escapedDate}"`,
+                        `"${escapedCategory}"`,
+                        `"${escapedText}"`,
+                        `"${escapedLink}"`
+                    ]);
+                });
+            });
+
+            // Build CSV content
+            let csvContent = headers.join(",") + "\n";
+            rows.forEach(row => {
+                csvContent += row.join(",") + "\n";
+            });
+
+            const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+            const url = URL.createObjectURL(blob);
+            const link = document.createElement("a");
+            link.setAttribute("href", url);
+            link.setAttribute("download", `bigquery_release_notes_${activeCategory}_${new Date().toISOString().slice(0, 10)}.csv`);
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            showToast('CSV exported successfully!');
+        });
+    }
 
     // Relative Time Sync Updater
     setInterval(() => {
