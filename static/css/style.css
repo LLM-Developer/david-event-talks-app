@@ -926,3 +926,213 @@ body {
         max-width: 200px;
     }
 }
+
+/* Theme Toggle Switch Styles */
+.theme-switch-wrapper {
+    display: flex;
+    align-items: center;
+    margin-right: 0.5rem;
+}
+
+.theme-switch {
+    display: inline-block;
+    height: 34px;
+    position: relative;
+    width: 60px;
+}
+
+.theme-switch input {
+    display: none;
+}
+
+.slider {
+    background-color: rgba(255, 255, 255, 0.05);
+    border: 1px solid var(--border-color);
+    bottom: 0;
+    cursor: pointer;
+    left: 0;
+    position: absolute;
+    right: 0;
+    top: 0;
+    transition: var(--transition-normal);
+    border-radius: var(--border-radius-full);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 8px;
+}
+
+.slider::before {
+    background-color: var(--accent-primary);
+    bottom: 4px;
+    content: "";
+    height: 24px;
+    left: 4px;
+    position: absolute;
+    transition: var(--transition-normal);
+    width: 24px;
+    border-radius: 50%;
+    z-index: 2;
+    box-shadow: 0 2px 8px var(--accent-glow);
+}
+
+.sun-icon {
+    color: #eab308;
+    opacity: 1;
+}
+
+.moon-icon {
+    color: #94a3b8;
+    opacity: 1;
+}
+
+input:checked + .slider {
+    background-color: rgba(0, 0, 0, 0.05);
+}
+
+input:checked + .slider::before {
+    transform: translateX(26px);
+    background-color: #3b82f6;
+}
+
+/* Light Theme Variables Overrides */
+html[data-theme="light"] {
+    --bg-dark: #f8fafc;
+    --bg-card: rgba(255, 255, 255, 0.8);
+    --bg-card-hover: rgba(255, 255, 255, 0.95);
+    --border-color: rgba(15, 23, 42, 0.08);
+    --border-color-hover: rgba(15, 23, 42, 0.15);
+    
+    --text-primary: #0f172a;
+    --text-secondary: #475569;
+    --text-muted: #64748b;
+    
+    /* Category Colors adjustments for Light mode (more readable background colors) */
+    --color-feature-bg: rgba(16, 185, 129, 0.12);
+    --color-issue-bg: rgba(244, 63, 94, 0.12);
+    --color-deprecation-bg: rgba(249, 115, 22, 0.12);
+    --color-announcement-bg: rgba(59, 130, 246, 0.12);
+    --color-general-bg: rgba(99, 102, 241, 0.12);
+
+    --accent-primary: #2563eb;
+    --accent-primary-hover: #1d4ed8;
+    --accent-glow: rgba(37, 99, 235, 0.15);
+}
+
+/* Light mode overrides for specific non-variable elements */
+html[data-theme="light"] body {
+    background-image: 
+        radial-gradient(circle at 10% 20%, rgba(59, 130, 246, 0.04) 0%, transparent 40%),
+        radial-gradient(circle at 90% 80%, rgba(139, 92, 246, 0.03) 0%, transparent 40%);
+}
+
+html[data-theme="light"] .brand-text h1 {
+    background: linear-gradient(to right, #0f172a, #334155);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+}
+
+html[data-theme="light"] .search-box input {
+    background-color: rgba(255, 255, 255, 0.9);
+    color: #0f172a;
+    border-color: rgba(15, 23, 42, 0.1);
+}
+
+html[data-theme="light"] .search-box input:focus {
+    background-color: #ffffff;
+    border-color: var(--accent-primary);
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+}
+
+html[data-theme="light"] .sort-select {
+    background-color: rgba(255, 255, 255, 0.9);
+    color: #0f172a;
+    border-color: rgba(15, 23, 42, 0.1);
+}
+
+html[data-theme="light"] .filter-badge {
+    background-color: rgba(0, 0, 0, 0.03);
+    border-color: rgba(15, 23, 42, 0.08);
+    color: #475569;
+}
+
+html[data-theme="light"] .filter-badge:hover {
+    background-color: rgba(0, 0, 0, 0.06);
+    color: #0f172a;
+}
+
+html[data-theme="light"] .filter-badge.active {
+    background-color: rgba(0, 0, 0, 0.08);
+    border-color: #0f172a;
+    color: #0f172a;
+}
+
+html[data-theme="light"] .item-desc code {
+    background-color: rgba(0, 0, 0, 0.04);
+    border-color: rgba(15, 23, 42, 0.05);
+    color: #0f172a;
+}
+
+html[data-theme="light"] .item-desc pre {
+    background-color: #f1f5f9;
+    border-color: rgba(15, 23, 42, 0.08);
+}
+
+html[data-theme="light"] .item-desc pre code {
+    color: #0f172a;
+}
+
+html[data-theme="light"] .stat-card {
+    background-color: rgba(255, 255, 255, 0.8);
+}
+
+html[data-theme="light"] .stat-value {
+    color: #0f172a;
+}
+
+html[data-theme="light"] .card-date {
+    color: #0f172a;
+}
+
+html[data-theme="light"] .btn-secondary {
+    background-color: rgba(0, 0, 0, 0.03);
+    border-color: rgba(15, 23, 42, 0.08);
+    color: #0f172a;
+}
+
+html[data-theme="light"] .btn-secondary:hover {
+    background-color: rgba(0, 0, 0, 0.06);
+    border-color: rgba(15, 23, 42, 0.15);
+}
+
+html[data-theme="light"] .card-link-btn:hover {
+    background-color: rgba(0, 0, 0, 0.04);
+}
+
+html[data-theme="light"] .skeleton-card {
+    background-color: rgba(255, 255, 255, 0.8);
+}
+
+html[data-theme="light"] .skeleton-header {
+    background-color: rgba(0, 0, 0, 0.04);
+}
+
+html[data-theme="light"] .skeleton-body {
+    background-color: rgba(0, 0, 0, 0.02);
+}
+
+html[data-theme="light"] .empty-state {
+    background-color: rgba(255, 255, 255, 0.8);
+}
+
+html[data-theme="light"] .empty-state h3 {
+    color: #0f172a;
+}
+
+html[data-theme="light"] .toast {
+    background-color: #ffffff;
+    color: #0f172a;
+    border-color: rgba(0, 0, 0, 0.1);
+    box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1);
+}
+

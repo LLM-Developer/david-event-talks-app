@@ -3,6 +3,37 @@
  */
 
 document.addEventListener('DOMContentLoaded', () => {
+    // Setup Theme Toggle Switch
+    const themeToggle = document.getElementById('theme-toggle');
+    const currentTheme = localStorage.getItem('theme') || 'dark';
+
+    // Apply the saved theme on load
+    if (currentTheme === 'light') {
+        document.documentElement.setAttribute('data-theme', 'light');
+        if (themeToggle) {
+            themeToggle.checked = true;
+        }
+    } else {
+        document.documentElement.setAttribute('data-theme', 'dark');
+        if (themeToggle) {
+            themeToggle.checked = false;
+        }
+    }
+
+    if (themeToggle) {
+        themeToggle.addEventListener('change', (e) => {
+            if (e.target.checked) {
+                document.documentElement.setAttribute('data-theme', 'light');
+                localStorage.setItem('theme', 'light');
+                showToast('Switched to Light Theme');
+            } else {
+                document.documentElement.setAttribute('data-theme', 'dark');
+                localStorage.setItem('theme', 'dark');
+                showToast('Switched to Dark Theme');
+            }
+        });
+    }
+
     // App State
     let allNotes = [];
     let filteredNotes = [];
